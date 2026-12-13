@@ -12,7 +12,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (`signal-cli` 
 | **Secondary:** Tasker integration | ⚠️ Partial, no plugin | Signal has no Tasker plugin, intents or phone-side API. **Desktop → phone:** Tasker reacts to Signal's **notification** (needs *Show: Name and message*). **Phone → desktop:** AutoNotification *Reply* to the bot's notification — still E2EE. No HTTP route from the phone. See [Tasker](#tasker). |
 | **Tertiary:** encryption | ✅ Yes — strongest so far | Signal Protocol E2EE, plus *sealed sender* hides who sent a message from the server. The FCM push carries no content at all. Better metadata privacy than Matrix. |
 
-**Main cost:** a second phone number (Route A below). Route B avoids it but is unconfirmed.
+**Main cost:** a second phone number (Route A below), but only for the one-time verification SMS/call. The SIM can lapse afterwards; see [Letting the bot's SIM lapse](#letting-the-bots-sim-lapse). Route B avoids it but is unconfirmed.
 
 ## Which Android app
 - **Signal from the Play Store** uses FCM → passes the battery rule.
@@ -24,7 +24,15 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (`signal-cli` 
 ### Route A — dedicated bot number (recommended)
 `signal-cli` registers its **own** Signal account on a second number. Messages from it look like messages from any contact, so they always notify.
 - Needs a number that can receive one SMS or voice call: a cheap prepaid SIM or a landline (voice). Many VoIP numbers are refused.
-- Set a **registration-lock PIN** afterwards, so if the number lapses and is recycled, nobody else can take over the account.
+- Set a **registration-lock PIN** afterwards. It slows a takeover but doesn't stop one for good once the number is recycled; see below.
+
+### Letting the bot's SIM lapse
+The SIM is only needed to receive the verification code. After that `signal-cli` runs on its saved keys, so a prepaid SIM can be left to expire. What can go wrong:
+- **Number recycled:** if the carrier reassigns it and the new owner verifies it on Signal by SMS, the bot is kicked off. Re-registering needs an SMS to that number plus the PIN, which you can't get, and the registration lock lapses after 7 days. The new owner then gets a **fresh, empty account**: no contacts, profile or groups. Your phone shows a *safety number changed* warning on that chat, so treat that warning as "bot is gone". Fix: register the bot again on a new cheap SIM.
+- **Data folder lost:** wiping `~/.local/share/signal-cli/` (reinstall, disk failure) means registering again, which needs the SIM. **Back the folder up** (encrypted; it holds the private keys).
+- **Inactivity:** the registration lock expires after 7 days without the account connecting. An unofficial source says Signal treats accounts as dormant after ~120–180 days offline and may deactivate them. The always-running daemon keeps it active.
+
+Checklist: register → `setPin` (registration lock) → back up the data folder → let the SIM lapse.
 
 ### Route B — link to your own number (no second number, unconfirmed)
 `signal-cli link` makes the desktop a linked device of **your** account (like Signal Desktop). The desktop then messages *you* = Note to Self.
@@ -96,7 +104,7 @@ Signal deliberately exposes nothing to automation apps, so Tasker only works thr
 - To *start* a conversation from the phone there's no clean route (AutoInput driving the app UI works but is fragile).
 
 ## Limits & gotchas
-- **Phone number:** Route A needs one; Route B is unproven. Signal usernames don't remove the need to register with a number.
+- **Phone number:** Route A needs one, but only at registration (SIM can lapse; recycled-number risk above); Route B is unproven. Signal usernames don't remove the need to register with a number.
 - **Keep it updated:** Signal clients expire after ~3 months and the server can change underneath; a `signal-cli` older than that may stop working. Update with the system, or use the `bbernhard/signal-cli-rest-api` Docker image, which tracks releases.
 - **Captcha + rate limits** on registration; registering repeatedly from one IP gets blocked for a while.
 - **No buttons:** replies are free text only (same as Matrix).

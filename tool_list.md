@@ -13,7 +13,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 | **Telegram Bot** | Two-way (Send + Poll) | Yes (Play Store app) | Internet | Telegram Cloud (Client-Server encrypted, **not** E2EE) | Low (2-min `@BotFather` setup) |
 | **ntfy (public `ntfy.sh`)** | Two-way (Send + Stream/Buttons) | Yes, only on `ntfy.sh` with *instant delivery* off (Play Store app) | Internet | Ephemeral cache (~12h on `ntfy.sh`) | Minimal (No account needed) |
 | **Matrix (Element X)** | Two-way (Chat + Bots) | Yes (Element X, Play Store) | Internet or Self-Hosted | Federated or Self-Hosted; **Full E2EE supported** | Medium–High (bot account + cross-signing) |
-| **Signal (`signal-cli`)** | Two-way (CLI Daemon) | Yes (Play Store app) | Internet | **Full E2EE**; no server-side message history | High (Requires dedicated phone number) |
+| **Signal (`signal-cli`)** | Two-way (CLI Daemon) | Yes (Play Store app) | Internet | **Full E2EE**; no server-side message history | High (Second phone number, only for one-time verification) |
 | **Discord Bot** | Two-way (WebSockets) | Yes | Internet | Discord Cloud (Client-Server encrypted, **not** E2EE) | Low–Medium (Developer portal + WebSocket) |
 | **Pushover** | One-way (+ acknowledge / Tasker send-back) | Yes (Play Store app) | Internet | Pushover Cloud; **optional E2EE** (desktop → phone) | Low ($4.99 per receiving platform) |
 | **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **optional** client-side AES (password), raw API calls plaintext | Low (App + API key) |
@@ -46,7 +46,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 4. Signal (`signal-cli`)
 * **Best for:** Maximum security and strict **end-to-end encryption** with zero cloud message retention.
-* **Verdict:** ✅ primary (Play Store app, FCM wake-up with no payload), ✅ reply from phone (free text), ✅ connecting any two devices (groups; extra desktops as linked devices), ⚠️ Tasker (notification only; phone→desktop by notification reply, stays E2EE), ✅ encryption (strongest so far: E2EE + sealed sender). ⚠️ Needs a second phone number for the bot; linking to your own number avoids that but may not notify (unconfirmed). `signal-cli` must be kept updated (~3-month expiry).
+* **Verdict:** ✅ primary (Play Store app, FCM wake-up with no payload), ✅ reply from phone (free text), ✅ connecting any two devices (groups; extra desktops as linked devices), ⚠️ Tasker (notification only; phone→desktop by notification reply, stays E2EE), ✅ encryption (strongest so far: E2EE + sealed sender). ⚠️ Needs a second phone number for the bot, but only to receive the one-time verification code (the SIM can lapse afterwards; a recycled number can later knock the bot off); linking to your own number avoids that but may not notify (unconfirmed). `signal-cli` must be kept updated (~3-month expiry).
 * **Full details:** both setup routes, working send/receive commands and limits are in [tools/signal.md](tools/signal.md).
 
 ---
