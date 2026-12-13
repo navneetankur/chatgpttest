@@ -29,6 +29,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (`signal-cli` 
 `signal-cli link` makes the desktop a linked device of **your** account (like Signal Desktop). The desktop then messages *you* = Note to Self.
 - Normal Note to Self messages from a linked device are sync messages → **no notification** on the phone.
 - `signal-cli` has `--notify-self` (since 0.13.0), which sends a non-sync copy meant to trigger a notification. Whether Signal Android actually notifies for it is the open question below.
+- ⚠️ **Security trade-off:** a linked device is a full copy of your account — the desktop receives **all** your chats and can send as you anywhere. A compromised desktop exposes your whole Signal account, not just one chat (Route A and Matrix only expose the bot's chat).
 - Linked devices are dropped after 45 days of inactivity, and the phone must come online every 30 days (both fine in practice with the daemon running).
 - Replies: anything you type in Note to Self reaches the desktop as a `syncMessage.sentMessage`, not a `dataMessage`.
 
