@@ -82,8 +82,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 9. Home Assistant Companion App
 * **Best for:** Anyone already running Home Assistant. Rich actionable notifications (buttons, text replies) that trigger automations back on the server.
-* **FCM caveat:** Only the full Play Store flavor uses FCM, with the persistent connection setting left at "Never". The minimal (no-Google) flavor and "local push" keep a WebSocket open, which fails the battery rule. FCM delivery is relayed by Nabu Casa and is rate-limited per day.
-* **How it works:** A desktop script calls the HA REST API (or a webhook) to run `notify.mobile_app_<phone>`; tapping an action or typing a reply fires an event back in Home Assistant.
+* **Verdict:** ✅ primary (full Play Store flavor, persistent connection "Never"; ⚠️ 500/day per device, needs an always-on HA server), ✅ reply from phone (free-text `REPLY` + up to 3 buttons; ⚠️ phone must reach HA, so remote access when away), ✅ connecting any two devices (hub: every phone is a `notify.mobile_app_*`, desktops listen on HA's WebSocket), ✅ Tasker (best two-way so far: `command_broadcast_intent` → Tasker, exempt from rate limit; Tasker → HA REST API or intent events), ❌ encryption (FCM contents not encrypted, could be processed by Google).
+* **Full details:** FCM rules, cost, send/receive scripts, Tasker and limits are in [tools/homeassistant.md](tools/homeassistant.md).
 
 ---
 
