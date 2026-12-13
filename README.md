@@ -8,6 +8,9 @@ Send notification from desktop to android
 Send back message from android
 Connect any two devices
 
+## Tertiary requirement
+Encryption: message contents should be end-to-end encrypted, so the relay server can't read them.
+
 Let's discuss them one by one. Add a tracker with tickbox below to mark the one which is done discussing.
 
 ## Discussion tracker
@@ -15,7 +18,7 @@ Tick a box once that tool has been discussed. Details for each are in [tool_list
 
 Only tools whose notifications arrive through Google's push service (FCM) are tracked, to save battery. The rest are in [archived_tools.md](archived_tools.md).
 
-- [ ] Telegram Bot
+- [x] Telegram Bot
 - [ ] ntfy (public `ntfy.sh`)
 - [ ] Matrix (Element)
 - [ ] Signal (`signal-cli`)

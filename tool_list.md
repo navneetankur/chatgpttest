@@ -26,19 +26,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 1. Telegram Bot API
 * **Best for:** Reliable remote alerts, rich formatting, file attachments, and simple two-way command execution without port forwarding.
-* **Privacy & Storage:** Messages are stored on Telegram's cloud servers using client-server encryption (MTProto). Telegram holds the keys (Secret Chats are not available for bots). Unpolled updates queue for up to 24 hours.
-* **How it works:**
-  * **Send:** HTTP `POST` to `sendMessage`.
-  * **Receive:** HTTP Long Polling via `getUpdates?timeout=30&offset=<NEXT_ID>`.
-* **Quick Command:**
-  ```bash
-  # Send
-  curl -s -X POST "https://api.telegram.org/bot<TOKEN>/sendMessage" \
-    -d chat_id="<CHAT_ID>" -d text="Alert from Linux"
-
-  # Read (Long Poll)
-  curl -s "https://api.telegram.org/bot<TOKEN>/getUpdates?timeout=30"
-  ```
+* **Verdict:** ✅ primary, ✅ reply from phone, ⚠️ connecting any two devices, ❌ encryption (not E2EE).
+* **Full details:** setup, working send/receive scripts and limits are in [tools/telegram.md](tools/telegram.md).
 
 ---
 
