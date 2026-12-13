@@ -9,6 +9,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 | **Primary:** desktop → Android notification | ✅ Good | One `curl` POST, no account. FCM delivery only with the Google Play app, subscribed to `ntfy.sh`, with *instant delivery* **off**. Expect occasional delays (minutes) in doze. |
 | **Secondary:** reply from Android | ⚠️ Partial | Fixed replies: up to 3 action buttons per notification; an `http` button can POST straight back to a reply topic on `ntfy.sh`. Free text: no inline reply in the notification — open the app and type in the topic's message bar (or use the Share menu). |
 | **Secondary:** connect any two devices | ✅ Best so far | A topic is just a shared channel. Any number of devices can publish and subscribe; no "one reader per token" limit like Telegram. Desktops subscribe with a JSON stream, phones via FCM. |
+| **Secondary:** Tasker integration | ✅ Best so far | **Official intents.** **Desktop → phone:** the app broadcasts `io.heckel.ntfy.MESSAGE_RECEIVED` for every message → Tasker *Intent Received*, no notification-scraping. **Phone → desktop:** Tasker *HTTP Request* POST to a topic (or broadcast `io.heckel.ntfy.SEND_MESSAGE`). `broadcast` action buttons hand a tap straight to Tasker. All of it rides the existing FCM delivery. See [Tasker](#tasker). |
 | **Tertiary:** encryption | ❌ No | No built-in E2EE (issue [#69](https://github.com/binwiederhier/ntfy/issues/69) has been open since 2021). On `ntfy.sh` the message passes through the ntfy server **and** Google's Firebase. |
 
 ## Privacy & storage
@@ -60,6 +61,20 @@ curl -sN "https://ntfy.sh/$NTFY_TO_DESK/json" | while read -r line; do
 done
 ```
 The always-open connection lives on the desktop, so it costs the phone nothing. Add `?since=12h` on (re)start to pick up replies sent while the desktop was offline (within the cache window). Anyone who knows the topic can post here, so treat the reply text as untrusted — match exact words, never `eval` it.
+
+## Tasker
+ntfy is the only tool so far with **documented Android intents** in both directions.
+
+### Desktop → phone: run a Tasker task
+- **Profile:** *Event → System → Intent Received*, Action `io.heckel.ntfy.MESSAGE_RECEIVED`.
+- **Task:** `If %topic eq <commands_topic>` → act on `%message`. Tasker turns intent extras into local variables (`%topic`, `%message`, `%title`, `%priority`, `%tags`, …).
+- Use a **separate commands topic** and **mute it** in the app, so commands don't pop a notification; the broadcast still fires (the `muted` extra tells you).
+- Anyone who knows the topic can trigger tasks → long random name or an access-controlled topic, and match exact command words.
+
+### Phone → desktop: send from Tasker
+- **HTTP Request (simplest):** Method `POST`, URL `https://ntfy.sh/<reply_topic>`, Body `%par1`. Works even without the ntfy app installed.
+- **Intent alternative:** *Send Intent*, Action `io.heckel.ntfy.SEND_MESSAGE`, Extras `topic:<reply_topic>` and `message:%par1`, Package `io.heckel.ntfy`, Target *Broadcast Receiver*.
+- **Free-text reply from a notification:** desktop publishes with a `broadcast` button, e.g. header `Actions: broadcast, Reply, extras.cmd=reply`. Tapping sends `io.heckel.ntfy.USER_ACTION` (string extras only) → a Tasker profile on that intent shows an *Input Dialog* → HTTP POST to the reply topic. This closes the "no inline free text" gap.
 
 ## Limits & gotchas
 - **Message size:** 4,096 bytes; larger bodies become an attachment.

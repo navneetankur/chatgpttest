@@ -9,6 +9,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (`signal-cli` 
 | **Primary:** desktop → Android notification | ✅ Good | Desktop sends a normal Signal message; Signal Android (Play Store) gets an empty FCM wake-up, fetches, decrypts and notifies. |
 | **Secondary:** reply from Android | ✅ Good | A real chat: free text, from the app or the notification's inline reply. Desktop reads it from the `signal-cli` daemon. |
 | **Secondary:** connect any two devices | ✅ Good | Put everyone in a Signal group. Extra desktops can be **linked devices** of the bot number (up to 5), so one number serves several machines. |
+| **Secondary:** Tasker integration | ⚠️ Partial, no plugin | Signal has no Tasker plugin, intents or phone-side API. **Desktop → phone:** Tasker reacts to Signal's **notification** (needs *Show: Name and message*). **Phone → desktop:** AutoNotification *Reply* to the bot's notification — still E2EE. No HTTP route from the phone. See [Tasker](#tasker). |
 | **Tertiary:** encryption | ✅ Yes — strongest so far | Signal Protocol E2EE, plus *sealed sender* hides who sent a message from the server. The FCM push carries no content at all. Better metadata privacy than Matrix. |
 
 **Main cost:** a second phone number (Route A below). Route B avoids it but is unconfirmed.
@@ -79,6 +80,20 @@ while read -r ev; do
 done
 ```
 The always-open connection is on the desktop, so it costs the phone nothing. The **sender is authenticated** by the Signal Protocol, so filtering on the sender is meaningful. Still match exact words — never `eval` the text.
+
+## Tasker
+Signal deliberately exposes nothing to automation apps, so Tasker only works through notifications.
+
+### Desktop → phone: run a Tasker task
+- In Signal: *Settings → Notifications → Show* = **Name and message** (otherwise Tasker only sees "New message").
+- **Profile:** *Event → UI → Notification*, Owner Application = Signal, Title = the bot's contact name, text prefix such as `TASK:`. (Or AutoNotification *Intercept*.)
+- Tasker sees the decrypted text locally; nothing leaves the phone unencrypted.
+- ⚠️ Same fragility as the others: visible text only, grouped notifications, silent failure if the chat is muted. Needs *Notification access*.
+
+### Phone → desktop: send from Tasker
+- **AutoNotification *Reply*** to the bot's notification: Signal sends it, E2EE as usual, and the desktop daemon receives it like any reply. Needs a notification to reply to.
+- No way to send from Tasker without the Signal app: an HTTP request would need the desktop to be reachable (e.g. the `signal-cli-rest-api` on your LAN or VPN), which is outside this repo's "through a relay" setup.
+- To *start* a conversation from the phone there's no clean route (AutoInput driving the app UI works but is fragile).
 
 ## Limits & gotchas
 - **Phone number:** Route A needs one; Route B is unproven. Signal usernames don't remove the need to register with a number.

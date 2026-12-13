@@ -9,6 +9,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (Element X And
 | **Primary:** desktop → Android notification | ✅ Good | Desktop bot account posts into an encrypted DM; Element X (Play Store) gets an FCM wake-up, syncs, decrypts and shows the notification. More moving parts than ntfy/Telegram. |
 | **Secondary:** reply from Android | ✅ Best so far | It's a real chat: type free text in the room (or reply from the notification). Buttons aren't native, but text commands work fine. |
 | **Secondary:** connect any two devices | ✅ Good | A room can hold any number of accounts and devices. Each extra desktop is one more bot login, and it **must be cross-signed** (see below). |
+| **Secondary:** Tasker integration | ⚠️ Partial, no plugin | No Tasker plugin or intents. **Desktop → phone:** Tasker reacts to Element X's **notification** (decrypted on the phone, so the text is there). **Phone → desktop:** only AutoNotification *Reply* keeps E2EE, and only if Element X's inline reply works (open question). A Tasker *HTTP Request* to the Matrix API can't encrypt or cross-sign, so it defeats the point of Matrix. See [Tasker](#tasker). |
 | **Tertiary:** encryption | ✅ Yes — first tool that passes | Olm/Megolm E2EE. The homeserver and Google only see metadata (who, which room, when), never the text. |
 
 ## Which Android app
@@ -66,6 +67,19 @@ while read -r ev; do
 done
 ```
 The always-open sync connection lives on the desktop, so it costs the phone nothing. Unlike ntfy/Telegram, the **sender is authenticated** (cryptographically, once verified), so filtering on `.sender` is meaningful. Still match exact words — never `eval` the text.
+
+## Tasker
+No Tasker plugin; the encryption is what makes Tasker awkward here.
+
+### Desktop → phone: run a Tasker task
+- **Profile:** *Event → UI → Notification*, Owner Application = Element X, Title = the bot's name, text prefix such as `TASK:`. (Or AutoNotification *Intercept*.)
+- Element X decrypts before notifying, so Tasker sees plain text — locally only; the server still sees ciphertext.
+- ⚠️ Same fragility as Telegram/Discord: visible text only, grouped notifications, silent failure if the room is muted. Needs *Notification access*.
+
+### Phone → desktop: send from Tasker
+- **AutoNotification *Reply*** into the bot DM's notification: the message is sent by Element X, so it's E2EE and from your verified device. Needs a notification to reply to, and depends on Element X's inline reply working (see open questions).
+- ❌ **HTTP Request to `/_matrix/client/v3/rooms/…/send`:** Tasker can't do Olm/Megolm, so the message would be plaintext in an encrypted room, from an unverified session — Element hides those since MSC4153 and it throws away the reason to use Matrix.
+- To *start* a conversation from the phone there's no clean route (AutoInput driving the app UI works but is fragile).
 
 ## Limits & gotchas
 - **Setup effort:** highest so far — two accounts, a crypto store to keep safe, cross-signing, a room ID. Lose `~/.local/share/matrix-commander-rs/store/` and the bot needs a new device + re-bootstrap.

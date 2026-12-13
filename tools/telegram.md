@@ -8,7 +8,8 @@ Back to [tool_list.md](../tool_list.md) · Bot API version checked: 10.3 (24 Aug
 | :--- | :--- | :--- |
 | **Primary:** desktop → Android notification | ✅ Good | Delivered via FCM by the Play Store app. Use `disable_notification=true` for silent messages. |
 | **Secondary:** reply from Android | ✅ Good | Direct reply from the Android notification, or tap inline keyboard buttons (arrive as `callback_query`). `force_reply` prompts the user for an answer. |
-| **Secondary:** connect any two devices | ⚠️ Awkward | Only one process can poll a bot token, and bots don't see other bots' messages. Needs one bot per device, or a shared group with privacy mode off — and even then bot-to-bot messages are invisible. |
+| **Secondary:** connect any two devices | ⚠️ Workable (since May 2026) | Only one process can poll a bot token, so each device needs its own bot. Since **Bot-to-Bot Communication Mode** (May 2026) bots can DM each other by `@username` if **both** have the mode on in @BotFather, or talk in a shared group. Guard against reply loops (dedupe, rate-limit). |
+| **Secondary:** Tasker integration | ⚠️ Works, no plugin | No Tasker plugin or intents. **Desktop → phone:** Tasker reacts to the Telegram **notification**. **Phone → desktop:** Tasker *HTTP Request* from a separate "phone bot" that DMs the desktop bot (bot-to-bot mode), or AutoNotification *Reply* to the bot's notification. See [Tasker](#tasker). |
 | **Tertiary:** encryption | ❌ No | Client-server encryption only; Telegram holds the keys. Secret Chats are not available to bots. |
 
 ## Privacy & storage
@@ -56,6 +57,20 @@ while true; do
 done
 ```
 Without `offset`, every call returns the same updates again. Checking `chat_id` matters because anyone who finds the bot can message it.
+
+## Tasker
+Telegram has no Tasker plugin, so both directions go around the app (same pattern as [Discord](discord.md#tasker)).
+
+### Desktop → phone: run a Tasker task
+- **Profile:** *Event → UI → Notification*, Owner Application = Telegram, Title = the bot's name, text starting with a prefix such as `TASK:`. (Or AutoNotification *Intercept* for more fields.)
+- **Task:** parse the text, e.g. desktop sends `TASK:torch_on` → Tasker runs `torch_on`.
+- ⚠️ Only the visible notification text is available, several messages can be grouped into one notification, and it fails silently if the bot chat is muted or Do Not Disturb hides it. Tasker / AutoNotification need *Notification access*.
+- Don't have Tasker poll `getUpdates` itself: it breaks the battery rule and conflicts with the desktop's poller.
+
+### Phone → desktop: send from Tasker
+- **Option 1 — phone bot (bot-to-bot):** create a second bot just for the phone and turn on *Bot-to-Bot Communication Mode* for **both** bots in @BotFather. Tasker *Net → HTTP Request*: Method `POST`, URL `https://api.telegram.org/bot<PHONE_BOT_TOKEN>/sendMessage`, Body `chat_id=@your_desktop_bot&text=%par1`, Content type `application/x-www-form-urlencoded`. The desktop loop must accept messages whose `.message.from.username` is the phone bot (the `chat_id` filter above only matches you). Only the phone bot's token lives on the phone.
+- **Option 2 — reply as you:** AutoNotification *Reply* types into the bot's notification inline-reply field. The desktop loop already accepts it. Needs a notification to reply to, so it can't start a conversation.
+- ❌ Don't send with the **desktop** bot's token: bots don't receive their own messages, so the desktop never sees it.
 
 ## Limits & gotchas
 - **One reader per token:** two processes calling `getUpdates` get a conflict error. Polling and webhooks are mutually exclusive.

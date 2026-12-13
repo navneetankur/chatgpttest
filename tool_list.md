@@ -26,28 +26,28 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 1. Telegram Bot API
 * **Best for:** Reliable remote alerts, rich formatting, file attachments, and simple two-way command execution without port forwarding.
-* **Verdict:** ✅ primary, ✅ reply from phone, ⚠️ connecting any two devices, ❌ encryption (not E2EE).
+* **Verdict:** ✅ primary, ✅ reply from phone, ⚠️ connecting any two devices (one bot per device; bot-to-bot DMs since May 2026), ⚠️ Tasker (no plugin: react to the notification; phone→desktop via a separate phone bot or notification reply), ❌ encryption (not E2EE).
 * **Full details:** setup, working send/receive scripts and limits are in [tools/telegram.md](tools/telegram.md).
 
 ---
 
 ### 2. ntfy (public `ntfy.sh`)
 * **Best for:** Zero-config CLI scripts, servers, and interactive notification buttons without creating accounts.
-* **Verdict:** ✅ primary (public server, instant delivery off), ⚠️ reply from phone (buttons yes, inline free text no), ✅ connecting any two devices, ❌ encryption (not E2EE; passes through ntfy.sh and Firebase).
+* **Verdict:** ✅ primary (public server, instant delivery off), ⚠️ reply from phone (buttons yes, inline free text no), ✅ connecting any two devices, ✅ Tasker (best so far: official `MESSAGE_RECEIVED` / `SEND_MESSAGE` intents and `broadcast` buttons), ❌ encryption (not E2EE; passes through ntfy.sh and Firebase).
 * **Full details:** FCM setup rules, working send/receive scripts and limits are in [tools/ntfy.md](tools/ntfy.md).
 
 ---
 
 ### 3. Matrix (via Element Android App)
 * **Best for:** Open-source federated messaging with **true end-to-end encryption (E2EE)** between your Linux scripts and your phone.
-* **Verdict:** ✅ primary (Element X from Play Store, FCM), ✅ reply from phone (free text), ✅ connecting any two devices, ✅ encryption (first tool to pass). ⚠️ Highest setup effort so far: the bot's device must be cross-signed (mandatory in Element since April 2026), so use `matrix-commander-rs`, not `matrix-nio`.
+* **Verdict:** ✅ primary (Element X from Play Store, FCM), ✅ reply from phone (free text), ✅ connecting any two devices, ⚠️ Tasker (notification only; phone→desktop only by notification reply, since raw API calls can't encrypt), ✅ encryption (first tool to pass). ⚠️ Highest setup effort so far: the bot's device must be cross-signed (mandatory in Element since April 2026), so use `matrix-commander-rs`, not `matrix-nio`.
 * **Full details:** app choice, verification, working send/receive commands and limits are in [tools/matrix.md](tools/matrix.md).
 
 ---
 
 ### 4. Signal (`signal-cli`)
 * **Best for:** Maximum security and strict **end-to-end encryption** with zero cloud message retention.
-* **Verdict:** ✅ primary (Play Store app, FCM wake-up with no payload), ✅ reply from phone (free text), ✅ connecting any two devices (groups; extra desktops as linked devices), ✅ encryption (strongest so far: E2EE + sealed sender). ⚠️ Needs a second phone number for the bot; linking to your own number avoids that but may not notify (unconfirmed). `signal-cli` must be kept updated (~3-month expiry).
+* **Verdict:** ✅ primary (Play Store app, FCM wake-up with no payload), ✅ reply from phone (free text), ✅ connecting any two devices (groups; extra desktops as linked devices), ⚠️ Tasker (notification only; phone→desktop by notification reply, stays E2EE), ✅ encryption (strongest so far: E2EE + sealed sender). ⚠️ Needs a second phone number for the bot; linking to your own number avoids that but may not notify (unconfirmed). `signal-cli` must be kept updated (~3-month expiry).
 * **Full details:** both setup routes, working send/receive commands and limits are in [tools/signal.md](tools/signal.md).
 
 ---
