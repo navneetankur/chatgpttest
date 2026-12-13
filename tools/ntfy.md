@@ -10,7 +10,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 | **Secondary:** reply from Android | ⚠️ Partial | Fixed replies: up to 3 action buttons per notification; an `http` button can POST straight back to a reply topic on `ntfy.sh`. Free text: no inline reply in the notification — open the app and type in the topic's message bar (or use the Share menu). |
 | **Secondary:** connect any two devices | ✅ Best so far | A topic is just a shared channel. Any number of devices can publish and subscribe; no "one reader per token" limit like Telegram. Desktops subscribe with a JSON stream, phones via FCM. |
 | **Secondary:** Tasker integration | ✅ Best so far | **Official intents.** **Desktop → phone:** the app broadcasts `io.heckel.ntfy.MESSAGE_RECEIVED` for every message → Tasker *Intent Received*, no notification-scraping. **Phone → desktop:** Tasker *HTTP Request* POST to a topic (or broadcast `io.heckel.ntfy.SEND_MESSAGE`). `broadcast` action buttons hand a tap straight to Tasker. All of it rides the existing FCM delivery. See [Tasker](#tasker). |
-| **Tertiary:** encryption | ❌ No | No built-in E2EE (issue [#69](https://github.com/binwiederhier/ntfy/issues/69) has been open since 2021). On `ntfy.sh` the message passes through the ntfy server **and** Google's Firebase. |
+| **Tertiary:** encryption | ❌ No | No built-in E2EE (issue [#69](https://github.com/binwiederhier/ntfy/issues/69) has been open since 2021). On `ntfy.sh` the message passes through the ntfy server **and** Google's Firebase. Possible with your own small app on the phone, see [DIY encryption via intents](#diy-encryption-via-intents). |
 
 ## Privacy & storage
 - **The topic name is the password.** Anyone who guesses it can read and post. Use a long random name. Reserved topics with access tokens exist, but only on paid `ntfy.sh` plans (a subscription), so they're out for this project.
@@ -19,7 +19,8 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 - **Topics aren't listed publicly.** There's no directory or search; a topic is only found by knowing its name. It leaks through you: shell history, scripts, screenshots, a public repo (**this repo is public, never commit topic names**). Keep names in `~/.config/ntfy/env` (`chmod 600`).
 - **A leaked name exposes the cache too:** `GET https://ntfy.sh/<topic>/json?poll=1&since=all` returns everything still cached (~12 h). If a name leaks, switch to a new one.
 - Messages are cached on the server (default 12 h), attachments for about 3 h. If the desktop is off longer than that, replies from the phone are lost (same problem as Telegram's 24 h, but shorter).
-- **Encrypting it yourself:** same catch as Telegram — the ntfy app would show ciphertext. Workable only if the content is something like "check the desktop" and the real payload is fetched/decrypted elsewhere.
+- **Encrypting it yourself:** the ntfy app would show ciphertext, but unlike Telegram, ntfy hands every message to other apps via an intent, so your own app can decrypt and show it. See [DIY encryption via intents](#diy-encryption-via-intents).
+- **Any app on the phone can read ntfy messages:** the `MESSAGE_RECEIVED` broadcast is implicit and needs no permission. Encryption fixes this too.
 
 ## Battery rule (FCM) — read this before installing
 | Setup | Uses FCM? |
@@ -90,6 +91,24 @@ ntfy is the only tool so far with **documented Android intents** in both directi
 - **HTTP Request (simplest):** Method `POST`, URL `https://ntfy.sh/<reply_topic>`, Body `%par1`. Works even without the ntfy app installed.
 - **Intent alternative:** *Send Intent*, Action `io.heckel.ntfy.SEND_MESSAGE`, Extras `topic:<reply_topic>` and `message:%par1`, Package `io.heckel.ntfy`, Target *Broadcast Receiver*.
 - **Free-text reply from a notification:** desktop publishes with a `broadcast` button, e.g. header `Actions: broadcast, Reply, extras.cmd=reply`. Tapping sends `io.heckel.ntfy.USER_ACTION` (string extras only) → a Tasker profile on that intent shows an *Input Dialog* → HTTP POST to the reply topic. This closes the "no inline free text" gap.
+
+## DIY encryption via intents
+Not built in, but buildable without changing ntfy. Untested design.
+
+**The hook:** for every message the app sends an **implicit** broadcast (action `io.heckel.ntfy.MESSAGE_RECEIVED`, no package/component, no permission) with extras including `id`, `topic`, `time`, `title`, `message`, `priority`, `muted` ([BroadcastService.kt](https://github.com/binwiederhier/ntfy-android/blob/main/app/src/main/java/io/heckel/ntfy/msg/BroadcastService.kt)).
+
+**Android catch:** since Android 8, a receiver declared in an app's manifest can't get implicit broadcasts. Your own app would need a receiver registered at runtime, i.e. a process kept alive (foreground service + permanent notification). Tasker is always running anyway, so let it catch the broadcast and forward it **explicitly**, which manifest receivers do get.
+
+**Chain:**
+1. **Desktop:** encrypt with AES-256-GCM (small Python script with `cryptography`; `openssl enc` can't do GCM). Body = base64(nonce ‖ ciphertext ‖ tag). Plain, harmless title such as `🔒 Desktop`. Send with `Priority: high` to an **unmuted** topic.
+2. **ntfy app:** shows a ciphertext notification. Keep it: a visible notification keeps FCM from downgrading the high-priority pushes.
+3. **Tasker:** *Intent Received* `io.heckel.ntfy.MESSAGE_RECEIVED`, filter on `%topic` → *Send Intent* with Package + Class of your app, Target *Broadcast Receiver*, extra `message:%message`.
+4. **Your app:** decrypts with `javax.crypto` (AES/GCM/NoPadding), posts its own notification with the plain text. Tasker / AutoNotification then dismisses ntfy's ciphertext notification. (Or build the app as a Tasker plugin action returning `%plaintext`, so Tasker tasks can act on decrypted commands.)
+5. **Phone → desktop:** your app (or Tasker) encrypts the reply and POSTs it to the reply topic; the desktop's stream loop decrypts before acting.
+
+**What it gets you:** ntfy, Google and other apps on the phone see only ciphertext. Metadata stays visible: topic, time, size, title, priority.
+
+**Costs:** ~3 KB of plain text per message (base64 + nonce/tag overhead on the 4,096-byte limit), a shared key to keep safe on both sides, and a small app of your own to maintain. Still far less upkeep than Matrix. ntfy.sh's terms not checked for anything about encrypted content; E2EE is an open feature request on the project itself ([#69](https://github.com/binwiederhier/ntfy/issues/69)).
 
 ## Limits & gotchas
 - **Message size:** 4,096 bytes; larger bodies become an attachment.

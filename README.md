@@ -35,7 +35,7 @@ Only tools whose notifications arrive through Google's push service (FCM), to sa
 - **Alerts:** send with `Priority: high` so FCM delivers them immediately even in Doze.
 - **Tasker commands:** separate topic. Silent (muted) commands stay at default priority and may be late; for prompt commands use high priority on an unmuted topic and have Tasker dismiss the notification.
 - **Replies:** action buttons, typing in the app, or a Tasker input box (`broadcast` button).
-- **Encryption accepted as missing** (tertiary requirement). Never send secrets; see the security notes in [tools/ntfy.md](tools/ntfy.md#privacy--storage).
+- **Encryption accepted as missing** (tertiary requirement). Never send secrets; see the security notes in [tools/ntfy.md](tools/ntfy.md#privacy--storage). If it's ever needed, a small app of your own can add it via ntfy's intent: [DIY encryption via intents](tools/ntfy.md#diy-encryption-via-intents).
 - **Never commit topic names to this repo: it is public.**
 
 **Parked:** Matrix (see [tools/matrix.md](tools/matrix.md)), for if encryption ever matters. Its cost is upkeep: crypto store, device verification, rule changes and silent decryption failures. If revived, back up the crypto store and have the desktop send itself a daily Matrix heartbeat, with an ntfy alert when it doesn't arrive.

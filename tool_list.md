@@ -32,7 +32,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 2. ntfy (public `ntfy.sh`)
 * **Best for:** Zero-config CLI scripts, servers, and interactive notification buttons without creating accounts.
-* **Verdict:** ✅ primary (public server, instant delivery off), ⚠️ reply from phone (buttons yes, inline free text no), ✅ connecting any two devices, ✅ Tasker (best so far: official `MESSAGE_RECEIVED` / `SEND_MESSAGE` intents and `broadcast` buttons), ❌ encryption (not E2EE; passes through ntfy.sh and Firebase).
+* **Verdict:** ✅ primary (public server, instant delivery off), ⚠️ reply from phone (buttons yes, inline free text no), ✅ connecting any two devices, ✅ Tasker (best so far: official `MESSAGE_RECEIVED` / `SEND_MESSAGE` intents and `broadcast` buttons), ❌ encryption (not E2EE; passes through ntfy.sh and Firebase; possible with your own small app decrypting ntfy's intent, see [tools/ntfy.md](tools/ntfy.md#diy-encryption-via-intents)).
 * **Full details:** FCM setup rules, working send/receive scripts and limits are in [tools/ntfy.md](tools/ntfy.md).
 
 ---
