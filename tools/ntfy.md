@@ -13,7 +13,11 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 | **Tertiary:** encryption | ❌ No | No built-in E2EE (issue [#69](https://github.com/binwiederhier/ntfy/issues/69) has been open since 2021). On `ntfy.sh` the message passes through the ntfy server **and** Google's Firebase. |
 
 ## Privacy & storage
-- **The topic name is the password.** Anyone who guesses it can read and post. Use a long random name, or an `ntfy.sh` account with access tokens and a reserved topic.
+- **The topic name is the password.** Anyone who guesses it can read and post. Use a long random name. Reserved topics with access tokens exist, but only on paid `ntfy.sh` plans (a subscription), so they're out for this project.
+- **Transport is encrypted:** HTTPS to `ntfy.sh` (always use `https://` URLs) and TLS from Google to the phone. Nobody on the network path can read messages.
+- **Who can read the content:** the `ntfy.sh` operator, Google (the FCM push carries the message), and anyone who knows the topic name. Nobody else.
+- **Topics aren't listed publicly.** There's no directory or search; a topic is only found by knowing its name. It leaks through you: shell history, scripts, screenshots, a public repo (**this repo is public, never commit topic names**). Keep names in `~/.config/ntfy/env` (`chmod 600`).
+- **A leaked name exposes the cache too:** `GET https://ntfy.sh/<topic>/json?poll=1&since=all` returns everything still cached (~12 h). If a name leaks, switch to a new one.
 - Messages are cached on the server (default 12 h), attachments for about 3 h. If the desktop is off longer than that, replies from the phone are lost (same problem as Telegram's 24 h, but shorter).
 - **Encrypting it yourself:** same catch as Telegram — the ntfy app would show ciphertext. Workable only if the content is something like "check the desktop" and the real payload is fetched/decrypted elsewhere.
 
@@ -79,7 +83,8 @@ ntfy is the only tool so far with **documented Android intents** in both directi
 - **Profile:** *Event → System → Intent Received*, Action `io.heckel.ntfy.MESSAGE_RECEIVED`.
 - **Task:** `If %topic eq <commands_topic>` → act on `%message`. Tasker turns intent extras into local variables (`%topic`, `%message`, `%title`, `%priority`, `%tags`, …).
 - Use a **separate commands topic** and **mute it** in the app, so commands don't pop a notification; the broadcast still fires (the `muted` extra tells you). Send these at default priority, not `high`: silent high-priority pushes can get the app downgraded by FCM (see [Delivery speed](#delivery-speed-priority-matters)), so muted commands may be late in Doze.
-- Anyone who knows the topic can trigger tasks → long random name or an access-controlled topic, and match exact command words.
+- Anyone who knows the topic can trigger tasks → long random name, and match exact command words (a fixed whitelist, never run text from the message).
+- **Tasks that act on the outside world** (send an email or SMS, unlock something, delete files) should ask first: Tasker shows a dialog and only acts on your tap. A leaked topic can then only nag you, not act as you. Never let message text choose a recipient or address.
 
 ### Phone → desktop: send from Tasker
 - **HTTP Request (simplest):** Method `POST`, URL `https://ntfy.sh/<reply_topic>`, Body `%par1`. Works even without the ntfy app installed.
