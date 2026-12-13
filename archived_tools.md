@@ -1,6 +1,6 @@
 # Archived Tools
 
-Tools moved out of [tool_list.md](tool_list.md) because their notifications don't come through Google's push service (FCM). Each keeps its own always-on connection, which costs battery. Kept here for reference.
+Tools moved out of [tool_list.md](tool_list.md) because they fail a filter: notifications don't come through Google's push service (FCM), so the app keeps its own always-on connection and costs battery; or they need a subscription or a self-hosted public endpoint. Kept here for reference.
 
 ---
 
@@ -11,6 +11,7 @@ Tools moved out of [tool_list.md](tool_list.md) because their notifications don'
 | **ntfy (self-hosted)** | Two-way (Send + Stream/Buttons) | Android app keeps a constant connection to any server other than `ntfy.sh` | Self-Hosted LAN / Internet | Zero third-party storage; full authentication | Medium (Docker + config) |
 | **KDE Connect / GSConnect** | Two-way (Desktop integration) | Keeps a persistent local-network connection | Same Local Wi-Fi / LAN | Direct local encrypted P2P (No external servers) | Low (App + local pairing) |
 | **Gotify** | One-way (Server-to-Phone) | Android app holds a WebSocket open to the server | Internet or Self-Hosted LAN | 100% Self-Hosted (Docker / Binary) | Medium (Requires hosting server) |
+| **Home Assistant Companion** | Two-way (Actionable notifications) | Needs a self-hosted HA server; replies away from home need Nabu Casa (subscription) or your own endpoint/VPN | Self-Hosted + remote access | Your HA server + Firebase relay (not E2EE) | High (Requires running Home Assistant) |
 | **XMPP / Jabber** | Two-way (Chat + Bots) | Not verified to use FCM; Conversations relies on its own persistent connection | Internet or Self-Hosted | Federated or Self-Hosted; **OMEMO E2EE** | Medium (Prosody/ejabberd or public server) |
 
 Also ruled out during discussion: **UnifiedPush** (the distributor app keeps its own connection, and few mainstream apps support it), and **Tailscale / ZeroTier**, **Syncthing**, **MQTT**, **SSH + Termux** (all need always-on connections).
@@ -52,6 +53,10 @@ Also ruled out during discussion: **UnifiedPush** (the distributor app keeps its
 * **Privacy & Storage:** Federated or self-hosted (`Prosody`, `ejabberd`). Supports OMEMO E2EE.
 * **How it works:** Connect a lightweight Python script (`slixmpp`) or CLI tool (`sendxmpp`) over a persistent TCP stream.
 * **To recheck:** whether the Play Store build of Conversations can wake via FCM. If it can, move it back to tool_list.md.
+
+### Home Assistant Companion
+* **Why archived:** Delivery itself passes (FCM, free relay), but it needs your own always-on HA server, and buttons/replies only work away from home through a Nabu Casa subscription or your own public endpoint/VPN. Fails the no-subscription, no-own-endpoint rule.
+* **Discussed:** full write-up (verdict, scripts, Tasker) kept in [tools/homeassistant.md](tools/homeassistant.md).
 
 ---
 

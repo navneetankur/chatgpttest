@@ -2,7 +2,7 @@
 
 A reference list of tools for sending notifications from Linux to Android and reading replies back, organized by setup effort, network requirements, and privacy model. Created my gemini hydrogen (low).
 
-**Filter:** notifications must reach the phone through Google's push service (Firebase Cloud Messaging, FCM), so no app keeps its own always-on connection and drains battery. Tools that fail this rule are kept in [archived_tools.md](archived_tools.md).
+**Filter:** notifications must reach the phone through Google's push service (Firebase Cloud Messaging, FCM), so no app keeps its own always-on connection and drains battery. **Filter 2:** no subscription and no self-hosted public endpoint (one-time purchases are fine). Tools that fail either rule are kept in [archived_tools.md](archived_tools.md).
 
 ---
 
@@ -18,7 +18,6 @@ A reference list of tools for sending notifications from Linux to Android and re
 | **Pushover** | One-way (+ acknowledge / Tasker send-back) | Yes (Play Store app) | Internet | Pushover Cloud; **optional E2EE** (desktop → phone) | Low ($4.99 per receiving platform) |
 | **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **optional** client-side AES (password), raw API calls plaintext | Low (App + API key) |
 | **Pushbullet** | Two-way (Push + Stream API) | Yes | Internet | Pushbullet Cloud; E2EE only for mirrored notifications/clipboard/SMS, **not** pushes | Low (Account + access token; free tier 500 pushes/month) |
-| **Home Assistant Companion** | Two-way (Actionable notifications) | Yes (full Play Store flavor, default) | Internet (via Nabu Casa relay) | Your HA server + Firebase relay | High (Requires running Home Assistant) |
 
 ---
 
@@ -77,13 +76,6 @@ A reference list of tools for sending notifications from Linux to Android and re
 * **Best for:** The classic cross-device push service: notes, links and files to the phone, plus notification mirroring.
 * **Verdict:** ✅ primary (one `POST /v2/pushes`; ⚠️ free tier capped at 500 pushes/month), ⚠️ reply from phone (no reply box; phone pushes to the desktop's device from the app or Tasker), ✅ connecting any two devices (a script registers as a device and listens on the WebSocket stream, so a **headless Linux receiver** works, unlike Join), ✅ Tasker (official action + event plugin, but from 2014; still working unconfirmed), ❌ encryption (E2EE covers mirroring/clipboard/SMS only, not ordinary pushes).
 * **Full details:** cost, setup, send/receive scripts, Tasker and limits are in [tools/pushbullet.md](tools/pushbullet.md).
-
----
-
-### 9. Home Assistant Companion App
-* **Best for:** Anyone already running Home Assistant. Rich actionable notifications (buttons, text replies) that trigger automations back on the server.
-* **Verdict:** ✅ primary (full Play Store flavor, persistent connection "Never"; ⚠️ 500/day per device, needs an always-on HA server), ✅ reply from phone (free-text `REPLY` + up to 3 buttons; ⚠️ phone must reach HA, so remote access when away), ✅ connecting any two devices (hub: every phone is a `notify.mobile_app_*`, desktops listen on HA's WebSocket), ✅ Tasker (best two-way so far: `command_broadcast_intent` → Tasker, exempt from rate limit; Tasker → HA REST API or intent events), ❌ encryption (FCM contents not encrypted, could be processed by Google).
-* **Full details:** FCM rules, cost, send/receive scripts, Tasker and limits are in [tools/homeassistant.md](tools/homeassistant.md).
 
 ---
 

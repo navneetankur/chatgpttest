@@ -1,6 +1,6 @@
 # Home Assistant Companion
 
-Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (companion.home-assistant.io: actionable notifications, notification commands, notification details; developers.home-assistant.io push docs; HA community forum). Items marked unconfirmed were not verified against current docs or a live test.
+Back to [archived_tools.md](../archived_tools.md) · **Archived:** fails the no-subscription / no-own-endpoint rule. · Docs checked: Dec 2026 (companion.home-assistant.io: actionable notifications, notification commands, notification details; developers.home-assistant.io push docs; HA community forum). Items marked unconfirmed were not verified against current docs or a live test.
 
 ## Verdict against requirements
 
