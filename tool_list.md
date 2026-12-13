@@ -1,6 +1,6 @@
 # Linux-to-Android Notification & Two-Way Messaging Tools
 
-A reference list of tools for sending notifications from Linux to Android and reading replies back, organized by setup effort, network requirements, and privacy model.
+A reference list of tools for sending notifications from Linux to Android and reading replies back, organized by setup effort, network requirements, and privacy model. Created my gemini hydrogen (low).
 
 ---
 
