@@ -16,7 +16,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 | **Signal (`signal-cli`)** | Two-way (CLI Daemon) | Yes (Play Store app) | Internet | **Full E2EE**; no server-side message history | High (Requires dedicated phone number) |
 | **Discord Bot** | Two-way (WebSockets) | Yes | Internet | Discord Cloud (Client-Server encrypted, **not** E2EE) | Low–Medium (Developer portal + WebSocket) |
 | **Pushover** | One-way (+ acknowledge / Tasker send-back) | Yes (Play Store app) | Internet | Pushover Cloud; **optional E2EE** (desktop → phone) | Low ($4.99 per receiving platform) |
-| **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **not** E2EE | Low (App + API key) |
+| **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **optional** client-side AES (password), raw API calls plaintext | Low (App + API key) |
 | **Pushbullet** | Two-way (Push + Stream API) | Yes | Internet | Pushbullet Cloud; optional E2EE for mirrored notifications | Low (Account + access token) |
 | **Home Assistant Companion** | Two-way (Actionable notifications) | Yes (full Play Store flavor, default) | Internet (via Nabu Casa relay) | Your HA server + Firebase relay | High (Requires running Home Assistant) |
 
@@ -68,20 +68,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 7. Join (by joaoapps)
 * **Best for:** Pushing notifications, URLs, clipboard and files to the phone, and triggering **Tasker** tasks on Android from a desktop script.
-* **Privacy & Storage:** Goes through Join's servers on Google App Engine and FCM; not E2EE.
-* **How it works:**
-  * **Send:** HTTP `GET`/`POST` to `sendPush` with your API key and a device ID (list them with `listDevices`).
-  * **Reply back:** From Android, push to the desktop's Join device (browser extension or desktop app), or have Tasker call any HTTP endpoint on the desktop.
-* **Quick Command:**
-  ```bash
-  # List devices
-  curl -s "https://joinjoaomgcd.appspot.com/_ah/api/registration/v1/listDevices?apikey=<APIKEY>"
-
-  # Send
-  curl -s "https://joinjoaomgcd.appspot.com/_ah/api/messaging/v1/sendPush" \
-    --data-urlencode "apikey=<APIKEY>" --data-urlencode "deviceId=<DEVICE_ID>" \
-    --data-urlencode "title=Linux Alert" --data-urlencode "text=Build finished"
-  ```
+* **Verdict:** ✅ primary (FCM, rich notification fields), ⚠️ reply from phone (no reply box; buttons, Join Actions or Tasker push back), ✅ connecting any two devices (every phone/browser/desktop is a Join device; ⚠️ no headless Linux receiver: Join Desktop needs same LAN or an open browser), ✅ Tasker (best so far: same developer, built-in event/action plugin with `=:=` commands), ⚠️ encryption (optional AES password between Join clients; raw `curl` is plaintext unless you encrypt yourself).
+* **Full details:** cost, setup, send/encrypt notes, reply routes, Tasker and limits are in [tools/join.md](tools/join.md).
 
 ---
 
