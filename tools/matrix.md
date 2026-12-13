@@ -55,7 +55,7 @@ So the desktop tool must be able to create cross-signing keys for the bot accoun
 matrix-commander-rs -r '!roomid:matrix.org' -m "Build finished: 100% & no errors"
 echo "long output…" | matrix-commander-rs -r '!roomid:matrix.org' -m -
 ```
-No URL-encoding issues; Markdown is supported. Messages persist in the room history, so nothing is lost if the phone is offline.
+No URL-encoding issues; Markdown is supported. Messages persist in the room history (no expiry by default, see [Limits](#limits--gotchas)), so nothing is lost if the phone or desktop is offline.
 
 ## Receive replies
 ```bash
@@ -83,7 +83,9 @@ No Tasker plugin; the encryption is what makes Tasker awkward here.
 
 ## Limits & gotchas
 - **Setup effort:** highest so far — two accounts, a crypto store to keep safe, cross-signing, a room ID. Lose `~/.local/share/matrix-commander-rs/store/` and the bot needs a new device + re-bootstrap.
-- **Event size:** 64 KiB per event (spec limit); files go via the media repo (encrypted too).
+- **Event size:** 64 KiB per event (spec limit). In an encrypted room the ciphertext is base64 inside a JSON wrapper, so usable plain text is roughly **45 KB** per message — about 10× ntfy's 4,096 bytes (where longer bodies turn into a ~3 h attachment). Bigger payloads go via the media repo as a file (encrypted too).
+- **History retention:** messages stay **indefinitely** by default. Retention policies (`m.room.retention`, MSC1763) are optional and only apply if the server admin enables them; Synapse purges nothing in a room with no policy and no server default. No automatic message deletion found for matrix.org; some community servers set one (e.g. Systemli: 30 days). So a desktop that's been off for days or weeks catches up on every reply when the listener restarts.
+- **matrix.org fair-usage cap (free accounts):** 500 MB per 24 h, 2 GB per 28 days, counting message content as well as media ([pricing page](https://matrix.org/homeserver/pricing/)). Irrelevant for notifications; matters only if you stream large logs.
 - **Delivery delay:** FCM wake → app sync → decrypt. Usually seconds, can be slower in deep doze.
 - **matrix.org rate limits:** a chatty bot can get HTTP 429; fine for notifications, not for log streaming.
 - **Metadata isn't hidden:** the homeserver knows the bot talks to you and when. Self-hosting (Synapse/Conduit/Tuwunel) fixes that and still uses FCM, since push goes through Element's gateway, not your server.
