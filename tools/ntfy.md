@@ -6,7 +6,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 
 | Requirement | Fit | Notes |
 | :--- | :--- | :--- |
-| **Primary:** desktop → Android notification | ✅ Good | One `curl` POST, no account. FCM delivery only with the Google Play app, subscribed to `ntfy.sh`, with *instant delivery* **off**. Expect occasional delays (minutes) in doze. |
+| **Primary:** desktop → Android notification | ✅ Good | One `curl` POST, no account. FCM delivery only with the Google Play app, subscribed to `ntfy.sh`, with *instant delivery* **off**. Send with `Priority: high` (4) or the phone may get it minutes late in Doze (see [Delivery speed](#delivery-speed-priority-matters)). |
 | **Secondary:** reply from Android | ⚠️ Partial | Fixed replies: up to 3 action buttons per notification; an `http` button can POST straight back to a reply topic on `ntfy.sh`. Free text: no inline reply in the notification — open the app and type in the topic's message bar (or use the Share menu). |
 | **Secondary:** connect any two devices | ✅ Best so far | A topic is just a shared channel. Any number of devices can publish and subscribe; no "one reader per token" limit like Telegram. Desktops subscribe with a JSON stream, phones via FCM. |
 | **Secondary:** Tasker integration | ✅ Best so far | **Official intents.** **Desktop → phone:** the app broadcasts `io.heckel.ntfy.MESSAGE_RECEIVED` for every message → Tasker *Intent Received*, no notification-scraping. **Phone → desktop:** Tasker *HTTP Request* POST to a topic (or broadcast `io.heckel.ntfy.SEND_MESSAGE`). `broadcast` action buttons hand a tap straight to Tasker. All of it rides the existing FCM delivery. See [Tasker](#tasker). |
@@ -27,6 +27,16 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.
 
 So for this project ntfy means **the public server only**. Self-hosting is ruled out by the battery rule.
 
+## Delivery speed: priority matters
+The Doze delay is an FCM thing, not an ntfy thing, and the sender controls it:
+- **Normal FCM priority:** while the phone dozes (screen off), messages are batched and delivered opportunistically, so they can arrive minutes late.
+- **High FCM priority:** FCM wakes the phone and delivers immediately, even in Doze. Google recommends it for chat-style, user-visible notifications, which is why Telegram/Signal/Discord/Element don't show this delay.
+
+`ntfy.sh` only asks FCM for high priority when the ntfy message priority is **4 (`high`) or 5 (`urgent`)**. Anything lower, including the default 3, goes out at normal priority. ([server_firebase.go](https://github.com/binwiederhier/ntfy/blob/main/server/server_firebase.go): `if m.Priority >= 4 { androidConfig = &messaging.AndroidConfig{Priority: "high"} }`)
+
+- **Use `Priority: high` for anything you want promptly.** The app plays priority 4 louder (long vibration, pop-over); tone it down in Android's notification settings, since ntfy uses a separate channel per priority.
+- **Don't mark silent messages high** (e.g. commands to a muted Tasker topic). If FCM sees high-priority messages that don't produce a visible notification, it may downgrade the app's messages to normal priority. Keep silent commands at default priority and accept that they can be late in Doze.
+
 ## Setup
 1. Install **ntfy** from the Play Store.
 2. Pick topic names and keep them out of scripts and shell history, e.g. `~/.config/ntfy/env` with `chmod 600`:
@@ -43,13 +53,13 @@ So for this project ntfy means **the public server only**. Self-hosting is ruled
 source ~/.config/ntfy/env
 curl -s \
   -H "Title: Build finished" \
-  -H "Priority: default" \
+  -H "Priority: high" \
   -H "Actions: http, Deploy, https://ntfy.sh/$NTFY_TO_DESK, body=deploy, clear=true; \
               http, Skip, https://ntfy.sh/$NTFY_TO_DESK, body=skip, clear=true" \
   -d "100% & no errors" \
   "https://ntfy.sh/$NTFY_TO_PHONE"
 ```
-Tapping **Deploy** posts `deploy` to the reply topic — no open port on the desktop needed. Plain body text is fine with `-d`; no URL-encoding trap like Telegram's `sendMessage`.
+`Priority: high` makes FCM deliver it immediately even in Doze. Tapping **Deploy** posts `deploy` to the reply topic — no open port on the desktop needed. Plain body text is fine with `-d`; no URL-encoding trap like Telegram's `sendMessage`.
 
 ## Receive replies (stream, no polling loop)
 ```bash
@@ -68,7 +78,7 @@ ntfy is the only tool so far with **documented Android intents** in both directi
 ### Desktop → phone: run a Tasker task
 - **Profile:** *Event → System → Intent Received*, Action `io.heckel.ntfy.MESSAGE_RECEIVED`.
 - **Task:** `If %topic eq <commands_topic>` → act on `%message`. Tasker turns intent extras into local variables (`%topic`, `%message`, `%title`, `%priority`, `%tags`, …).
-- Use a **separate commands topic** and **mute it** in the app, so commands don't pop a notification; the broadcast still fires (the `muted` extra tells you).
+- Use a **separate commands topic** and **mute it** in the app, so commands don't pop a notification; the broadcast still fires (the `muted` extra tells you). Send these at default priority, not `high`: silent high-priority pushes can get the app downgraded by FCM (see [Delivery speed](#delivery-speed-priority-matters)), so muted commands may be late in Doze.
 - Anyone who knows the topic can trigger tasks → long random name or an access-controlled topic, and match exact command words.
 
 ### Phone → desktop: send from Tasker
@@ -81,7 +91,7 @@ ntfy is the only tool so far with **documented Android intents** in both directi
 - **Attachments on `ntfy.sh`:** up to 15 MB each, 100 MB per visitor, gone after ~3 h.
 - **Rate limit (server defaults):** burst of 60 requests, then 1 every 5 s. Firebase has its own stricter limit; a 429 from Firebase blocks your IP from FCM for 10 min.
 - **Action buttons:** max 3; types `view`, `http`, `broadcast` (Android intent, e.g. for Tasker), `copy`.
-- **Delay without instant delivery:** the docs warn of "significant delay" in some cases. Fine for alerts, not for anything time-critical.
+- **Delay without instant delivery:** the docs warn of "significant delay" in some cases. That's the normal-priority FCM batching in Doze; sending with `Priority: high` (4) or `urgent` (5) avoids it. Default-priority and muted messages can still be minutes late.
 - **Unverified:** whether FCM carries the full message for access-controlled topics or only a "poll" ping that makes the app fetch it. Worth testing if you reserve topics.
 
 ## Open questions
