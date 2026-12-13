@@ -54,8 +54,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 5. Discord Bot
 * **Best for:** Rich embeds, organized channels/threads, and interactive buttons if you already keep Discord open on Android.
-* **Privacy & Storage:** Stored on Discord's cloud servers (not E2EE).
-* **How it works:** Send messages via simple Webhook URLs, or connect a bot over a persistent WebSocket Gateway to listen for commands.
+* **Verdict:** ✅ primary (Play Store app, FCM; DMs always notify), ✅ reply from phone (free text **and** buttons — first tool with both), ✅ connecting any two devices (private server, channel per device), ❌ encryption (not E2EE; Discord's DAVE E2EE covers calls only, no plans for text).
+* **Full details:** webhook vs bot setup, working send/receive scripts and limits are in [tools/discord.md](tools/discord.md).
 
 ---
 

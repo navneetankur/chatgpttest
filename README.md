@@ -22,7 +22,7 @@ Only tools whose notifications arrive through Google's push service (FCM) are tr
 - [x] ntfy (public `ntfy.sh`)
 - [x] Matrix (Element)
 - [x] Signal (`signal-cli`)
-- [ ] Discord Bot
+- [x] Discord Bot
 - [ ] Pushover
 - [ ] Join (joaoapps)
 - [ ] Pushbullet
