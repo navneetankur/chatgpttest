@@ -17,7 +17,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 | **Discord Bot** | Two-way (WebSockets) | Yes | Internet | Discord Cloud (Client-Server encrypted, **not** E2EE) | Low–Medium (Developer portal + WebSocket) |
 | **Pushover** | One-way (+ acknowledge / Tasker send-back) | Yes (Play Store app) | Internet | Pushover Cloud; **optional E2EE** (desktop → phone) | Low ($4.99 per receiving platform) |
 | **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **optional** client-side AES (password), raw API calls plaintext | Low (App + API key) |
-| **Pushbullet** | Two-way (Push + Stream API) | Yes | Internet | Pushbullet Cloud; optional E2EE for mirrored notifications | Low (Account + access token) |
+| **Pushbullet** | Two-way (Push + Stream API) | Yes | Internet | Pushbullet Cloud; E2EE only for mirrored notifications/clipboard/SMS, **not** pushes | Low (Account + access token; free tier 500 pushes/month) |
 | **Home Assistant Companion** | Two-way (Actionable notifications) | Yes (full Play Store flavor, default) | Internet (via Nabu Casa relay) | Your HA server + Firebase relay | High (Requires running Home Assistant) |
 
 ---
@@ -75,17 +75,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 8. Pushbullet
 * **Best for:** The classic cross-device push service: notes, links and files to the phone, plus notification mirroring.
-* **Privacy & Storage:** Stored on Pushbullet's cloud. Optional end-to-end encryption covers mirrored notifications and SMS, not ordinary pushes.
-* **Pricing caveat:** Free tier has limits (e.g. monthly SMS replies); some features need a Pro subscription.
-* **How it works:**
-  * **Send:** HTTP `POST` to `/v2/pushes` with an access token.
-  * **Reply back:** The desktop listens on Pushbullet's real-time stream (WebSocket) and reacts to pushes sent from the phone. The always-on connection is on the desktop, so it costs the phone nothing.
-* **Quick Command:**
-  ```bash
-  curl -s -u "<ACCESS_TOKEN>:" -X POST https://api.pushbullet.com/v2/pushes \
-    -H "Content-Type: application/json" \
-    -d '{"type":"note","title":"Linux Alert","body":"Build finished"}'
-  ```
+* **Verdict:** ✅ primary (one `POST /v2/pushes`; ⚠️ free tier capped at 500 pushes/month), ⚠️ reply from phone (no reply box; phone pushes to the desktop's device from the app or Tasker), ✅ connecting any two devices (a script registers as a device and listens on the WebSocket stream, so a **headless Linux receiver** works, unlike Join), ✅ Tasker (official action + event plugin, but from 2014; still working unconfirmed), ❌ encryption (E2EE covers mirroring/clipboard/SMS only, not ordinary pushes).
+* **Full details:** cost, setup, send/receive scripts, Tasker and limits are in [tools/pushbullet.md](tools/pushbullet.md).
 
 ---
 

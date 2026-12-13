@@ -26,5 +26,5 @@ Only tools whose notifications arrive through Google's push service (FCM) are tr
 - [x] Discord Bot
 - [x] Pushover
 - [x] Join (joaoapps)
-- [ ] Pushbullet
+- [x] Pushbullet
 - [ ] Home Assistant Companion
