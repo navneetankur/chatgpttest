@@ -47,8 +47,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 4. Signal (`signal-cli`)
 * **Best for:** Maximum security and strict **end-to-end encryption** with zero cloud message retention.
-* **Privacy & Storage:** Full Signal Protocol E2EE; messages are only stored locally on your devices.
-* **How it works:** Run `signal-cli` in daemon mode (`JSON-RPC` or `D-Bus`) on Linux. *Caveat:* Requires registering a separate phone number for the Linux bot/account.
+* **Verdict:** ✅ primary (Play Store app, FCM wake-up with no payload), ✅ reply from phone (free text), ✅ connecting any two devices (groups; extra desktops as linked devices), ✅ encryption (strongest so far: E2EE + sealed sender). ⚠️ Needs a second phone number for the bot; linking to your own number avoids that but may not notify (unconfirmed). `signal-cli` must be kept updated (~3-month expiry).
+* **Full details:** both setup routes, working send/receive commands and limits are in [tools/signal.md](tools/signal.md).
 
 ---
 
