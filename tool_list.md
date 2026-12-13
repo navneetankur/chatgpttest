@@ -15,7 +15,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 | **Matrix (Element X)** | Two-way (Chat + Bots) | Yes (Element X, Play Store) | Internet or Self-Hosted | Federated or Self-Hosted; **Full E2EE supported** | Medium–High (bot account + cross-signing) |
 | **Signal (`signal-cli`)** | Two-way (CLI Daemon) | Yes (Play Store app) | Internet | **Full E2EE**; no server-side message history | High (Requires dedicated phone number) |
 | **Discord Bot** | Two-way (WebSockets) | Yes | Internet | Discord Cloud (Client-Server encrypted, **not** E2EE) | Low–Medium (Developer portal + WebSocket) |
-| **Pushover** | One-way (Critical alerts) | Yes | Internet | Pushover Cloud | Low (~$5 one-time app purchase) |
+| **Pushover** | One-way (+ acknowledge / Tasker send-back) | Yes (Play Store app) | Internet | Pushover Cloud; **optional E2EE** (desktop → phone) | Low ($4.99 per receiving platform) |
 | **Join (joaoapps)** | Two-way (Push + Tasker commands) | Yes (device IDs are FCM registrations) | Internet | Join servers (Google App Engine); **not** E2EE | Low (App + API key) |
 | **Pushbullet** | Two-way (Push + Stream API) | Yes | Internet | Pushbullet Cloud; optional E2EE for mirrored notifications | Low (Account + access token) |
 | **Home Assistant Companion** | Two-way (Actionable notifications) | Yes (full Play Store flavor, default) | Internet (via Nabu Casa relay) | Your HA server + Firebase relay | High (Requires running Home Assistant) |
@@ -60,9 +60,9 @@ A reference list of tools for sending notifications from Linux to Android and re
 ---
 
 ### 6. Pushover
-* **Best for:** Mission-critical server alerts that need to bypass Android Do Not Disturb with repeating high-priority alarms.
-* **Privacy & Storage:** Stored on Pushover's cloud servers.
-* **How it works:** Simple HTTP `POST` API with priority levels (`-2` to `2`). Requires a one-time ~$5 app license on Android.
+* **Best for:** Mission-critical alerts that must get through: priority levels, emergency repeat-until-acknowledged, Do Not Disturb bypass.
+* **Verdict:** ✅ primary (Play Store app, FCM), ❌ reply from phone (no reply UI; only emergency *Acknowledge* or Tasker sending a message back), ⚠️ connecting any two devices (Linux receives via Open Client, needs $4.99 Desktop license), ✅ Tasker (built-in event plugin with message variables, best receive side so far), ✅ encryption desktop → phone (optional E2EE with your own AES key; shared key, phone → desktop unconfirmed).
+* **Full details:** cost, encrypted send, reply workarounds, Tasker and limits are in [tools/pushover.md](tools/pushover.md).
 
 ---
 
