@@ -12,7 +12,7 @@ A reference list of tools for sending notifications from Linux to Android and re
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Telegram Bot** | Two-way (Send + Poll) | Yes (Play Store app) | Internet | Telegram Cloud (Client-Server encrypted, **not** E2EE) | Low (2-min `@BotFather` setup) |
 | **ntfy (public `ntfy.sh`)** | Two-way (Send + Stream/Buttons) | Yes, only on `ntfy.sh` with *instant delivery* off (Play Store app) | Internet | Ephemeral cache (~12h on `ntfy.sh`) | Minimal (No account needed) |
-| **Matrix (Element)** | Two-way (Chat + Bots) | Yes (Play Store app) | Internet or Self-Hosted | Federated or Self-Hosted; **Full E2EE supported** | Medium (Account + sync client) |
+| **Matrix (Element X)** | Two-way (Chat + Bots) | Yes (Element X, Play Store) | Internet or Self-Hosted | Federated or Self-Hosted; **Full E2EE supported** | Medium–High (bot account + cross-signing) |
 | **Signal (`signal-cli`)** | Two-way (CLI Daemon) | Yes (Play Store app) | Internet | **Full E2EE**; no server-side message history | High (Requires dedicated phone number) |
 | **Discord Bot** | Two-way (WebSockets) | Yes | Internet | Discord Cloud (Client-Server encrypted, **not** E2EE) | Low–Medium (Developer portal + WebSocket) |
 | **Pushover** | One-way (Critical alerts) | Yes | Internet | Pushover Cloud | Low (~$5 one-time app purchase) |
@@ -40,8 +40,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 3. Matrix (via Element Android App)
 * **Best for:** Open-source federated messaging with **true end-to-end encryption (E2EE)** between your Linux scripts and your phone.
-* **Privacy & Storage:** You can use a public homeserver (like `matrix.org`) or self-host Synapse/Conduit. Supports full E2EE so the server cannot read message contents.
-* **How it works:** Create a dedicated bot account and use Matrix's client-server `/sync` long-polling API (or libraries like `matrix-nio` in Python).
+* **Verdict:** ✅ primary (Element X from Play Store, FCM), ✅ reply from phone (free text), ✅ connecting any two devices, ✅ encryption (first tool to pass). ⚠️ Highest setup effort so far: the bot's device must be cross-signed (mandatory in Element since April 2026), so use `matrix-commander-rs`, not `matrix-nio`.
+* **Full details:** app choice, verification, working send/receive commands and limits are in [tools/matrix.md](tools/matrix.md).
 
 ---
 
