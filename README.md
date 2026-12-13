@@ -19,7 +19,7 @@ Tick a box once that tool has been discussed. Details for each are in [tool_list
 Only tools whose notifications arrive through Google's push service (FCM) are tracked, to save battery. The rest are in [archived_tools.md](archived_tools.md).
 
 - [x] Telegram Bot
-- [ ] ntfy (public `ntfy.sh`)
+- [x] ntfy (public `ntfy.sh`)
 - [ ] Matrix (Element)
 - [ ] Signal (`signal-cli`)
 - [ ] Discord Bot

@@ -1,0 +1,75 @@
+# ntfy (public `ntfy.sh`)
+
+Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (server v2.38.0, Android app v1.25.2)
+
+## Verdict against requirements
+
+| Requirement | Fit | Notes |
+| :--- | :--- | :--- |
+| **Primary:** desktop → Android notification | ✅ Good | One `curl` POST, no account. FCM delivery only with the Google Play app, subscribed to `ntfy.sh`, with *instant delivery* **off**. Expect occasional delays (minutes) in doze. |
+| **Secondary:** reply from Android | ⚠️ Partial | Fixed replies: up to 3 action buttons per notification; an `http` button can POST straight back to a reply topic on `ntfy.sh`. Free text: no inline reply in the notification — open the app and type in the topic's message bar (or use the Share menu). |
+| **Secondary:** connect any two devices | ✅ Best so far | A topic is just a shared channel. Any number of devices can publish and subscribe; no "one reader per token" limit like Telegram. Desktops subscribe with a JSON stream, phones via FCM. |
+| **Tertiary:** encryption | ❌ No | No built-in E2EE (issue [#69](https://github.com/binwiederhier/ntfy/issues/69) has been open since 2021). On `ntfy.sh` the message passes through the ntfy server **and** Google's Firebase. |
+
+## Privacy & storage
+- **The topic name is the password.** Anyone who guesses it can read and post. Use a long random name, or an `ntfy.sh` account with access tokens and a reserved topic.
+- Messages are cached on the server (default 12 h), attachments for about 3 h. If the desktop is off longer than that, replies from the phone are lost (same problem as Telegram's 24 h, but shorter).
+- **Encrypting it yourself:** same catch as Telegram — the ntfy app would show ciphertext. Workable only if the content is something like "check the desktop" and the real payload is fetched/decrypted elsewhere.
+
+## Battery rule (FCM) — read this before installing
+| Setup | Uses FCM? |
+| :--- | :--- |
+| Play Store app, topic on `ntfy.sh`, instant delivery **off** | ✅ Yes |
+| Same, instant delivery **on** | ❌ Foreground service + open connection |
+| F-Droid build | ❌ No Firebase at all |
+| Self-hosted server | ❌ Not for Android (FCM is only used for `ntfy.sh`) |
+
+So for this project ntfy means **the public server only**. Self-hosting is ruled out by the battery rule.
+
+## Setup
+1. Install **ntfy** from the Play Store.
+2. Pick topic names and keep them out of scripts and shell history, e.g. `~/.config/ntfy/env` with `chmod 600`:
+   ```bash
+   NTFY_TO_PHONE=desk2phone_$(openssl rand -hex 12)   # generate once, paste the result
+   NTFY_TO_DESK=phone2desk_$(openssl rand -hex 12)
+   ```
+   Two topics, so the desktop doesn't read back its own messages.
+3. In the app: **+** → subscribe to `NTFY_TO_PHONE` on `ntfy.sh`, leave *Use another server* and *Instant delivery* **unticked**.
+4. (Optional) Subscribe to `NTFY_TO_DESK` too, so you can type replies from that topic's message bar.
+
+## Send
+```bash
+source ~/.config/ntfy/env
+curl -s \
+  -H "Title: Build finished" \
+  -H "Priority: default" \
+  -H "Actions: http, Deploy, https://ntfy.sh/$NTFY_TO_DESK, body=deploy, clear=true; \
+              http, Skip, https://ntfy.sh/$NTFY_TO_DESK, body=skip, clear=true" \
+  -d "100% & no errors" \
+  "https://ntfy.sh/$NTFY_TO_PHONE"
+```
+Tapping **Deploy** posts `deploy` to the reply topic — no open port on the desktop needed. Plain body text is fine with `-d`; no URL-encoding trap like Telegram's `sendMessage`.
+
+## Receive replies (stream, no polling loop)
+```bash
+source ~/.config/ntfy/env
+curl -sN "https://ntfy.sh/$NTFY_TO_DESK/json" | while read -r line; do
+  [ "$(echo "$line" | jq -r .event)" = "message" ] || continue   # skip open/keepalive
+  text=$(echo "$line" | jq -r .message)
+  notify-send "Phone" "$text"
+done
+```
+The always-open connection lives on the desktop, so it costs the phone nothing. Add `?since=12h` on (re)start to pick up replies sent while the desktop was offline (within the cache window). Anyone who knows the topic can post here, so treat the reply text as untrusted — match exact words, never `eval` it.
+
+## Limits & gotchas
+- **Message size:** 4,096 bytes; larger bodies become an attachment.
+- **Attachments on `ntfy.sh`:** up to 15 MB each, 100 MB per visitor, gone after ~3 h.
+- **Rate limit (server defaults):** burst of 60 requests, then 1 every 5 s. Firebase has its own stricter limit; a 429 from Firebase blocks your IP from FCM for 10 min.
+- **Action buttons:** max 3; types `view`, `http`, `broadcast` (Android intent, e.g. for Tasker), `copy`.
+- **Delay without instant delivery:** the docs warn of "significant delay" in some cases. Fine for alerts, not for anything time-critical.
+- **Unverified:** whether FCM carries the full message for access-controlled topics or only a "poll" ping that makes the app fetch it. Worth testing if you reserve topics.
+
+## Open questions
+- [ ] Reserved topics + access token: does FCM delivery still work, and does the token belong in the action button URL?
+- [ ] Run the stream reader as a `systemd --user` service with reconnect and `since=`.
+- [ ] `broadcast` action → Tasker for richer replies (free text via a Tasker dialog).

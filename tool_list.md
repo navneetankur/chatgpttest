@@ -33,19 +33,8 @@ A reference list of tools for sending notifications from Linux to Android and re
 
 ### 2. ntfy (public `ntfy.sh`)
 * **Best for:** Zero-config CLI scripts, servers, and interactive notification buttons without creating accounts.
-* **FCM caveat:** Only the Play Store app subscribed to `ntfy.sh` uses FCM, and only with *instant delivery* turned off. A self-hosted server, instant delivery, or the F-Droid build all keep a constant connection open, which fails the battery rule.
-* **Privacy & Storage:** Public `ntfy.sh` topics are unauthenticated by default (anyone who guesses the topic name can read/write) and cached briefly (~12h). Use a long random topic name, or an `ntfy.sh` account with access control.
-* **How it works:**
-  * **Send:** HTTP `POST` to a topic URL.
-  * **Receive (desktop side):** Persistent HTTP JSON stream (no polling loop needed), or interactive Action Buttons on Android notifications that call back an HTTP endpoint.
-* **Quick Command:**
-  ```bash
-  # Send
-  curl -d "Backup finished" ntfy.sh/my_secret_topic_98234
-
-  # Read (Real-time stream)
-  curl -s "https://ntfy.sh/my_secret_topic_98234/json"
-  ```
+* **Verdict:** ✅ primary (public server, instant delivery off), ⚠️ reply from phone (buttons yes, inline free text no), ✅ connecting any two devices, ❌ encryption (not E2EE; passes through ntfy.sh and Firebase).
+* **Full details:** FCM setup rules, working send/receive scripts and limits are in [tools/ntfy.md](tools/ntfy.md).
 
 ---
 
