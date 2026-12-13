@@ -9,6 +9,7 @@ Back to [tool_list.md](../tool_list.md) · Docs checked: Dec 2026 (API v10, `dis
 | **Primary:** desktop → Android notification | ✅ Good | Bot sends you a **DM** (always notifies) or posts in a private server channel. Discord Android (Play Store) is woken by FCM. |
 | **Secondary:** reply from Android | ✅ Good | Free text in the DM, plus **buttons** (message components) — the only tool so far with both. Desktop reads replies over the Gateway or by polling REST. |
 | **Secondary:** connect any two devices | ✅ Good | One private server, a channel per device; every desktop runs a bot or posts via webhook, every phone/PC with Discord reads it. |
+| **Secondary:** Tasker integration | ⚠️ Works, no plugin | No official Tasker plugin or intents. **Phone → desktop:** Tasker *HTTP Request* to a webhook or the bot API (easy). **Desktop → phone:** Tasker reacts to the Discord **notification** (built-in *Notification* event or AutoNotification Intercept) — no extra battery, but depends on the notification text. See [Tasker](#tasker) below. |
 | **Tertiary:** encryption | ❌ No | Text is only client↔server (TLS). Discord's E2EE (DAVE, finished March 2026) covers **voice/video calls only**, and Discord says it has no plans to extend it to text. Discord can read everything; content may also pass through FCM. |
 
 **Summary:** same class as Telegram — easy, reliable, nice UI, but fails encryption. Beats Telegram on reply options (buttons + free text); Telegram is simpler to script (plain HTTP long-polling, no Gateway).
@@ -84,6 +85,23 @@ while sleep 5; do
 done
 ```
 Fine at a few seconds' interval within rate limits, but the Gateway is the intended way.
+
+## Tasker
+Discord has no Tasker plugin, so both directions go around the app.
+
+### Desktop → phone: run a Tasker task
+Have Tasker trigger on the Discord notification that FCM already delivers — nothing extra stays awake.
+- **Profile:** *Event → UI → Notification*, Owner Application = Discord, Title/Text filter = your bot's name or a prefix such as `TASK:`. (Or AutoNotification *Intercept*, which exposes more fields: `%antitle`, `%antext`, the buttons.)
+- **Task:** parse the text, e.g. desktop sends `TASK:torch_on` → Tasker matches `torch_on` and runs it.
+- Use a **dedicated private channel** (or the bot DM) with notifications set to *All Messages*, so every command produces a notification. Optionally cancel it in the task so the shade stays clean.
+- ⚠️ Fragile points: only the visible notification text is available (long messages truncated, several messages may be grouped into one notification), and it fails silently if Discord notifications are muted or Do Not Disturb hides them. Tasker / AutoNotification need *Notification access*.
+- Anyone who can post in that channel can trigger tasks → keep the server private and filter on the bot's name in the title.
+
+### Phone → desktop: send from Tasker
+Tasker's built-in *Net → HTTP Request* action, no plugin:
+- **Easiest:** POST to a **webhook** of a `phone-to-desktop` channel. Method `POST`, URL = webhook URL, Headers `Content-Type:application/json`, Body `{"content":"%par1"}`. The desktop bot reads that channel (for webhook posts in a server channel it needs the **Message Content intent** turned on in the portal — free and unreviewed for a private bot under 100 servers).
+- **Alternative:** call the bot API with the bot token (`Authorization: Bot …`) — but then the token lives on the phone; a webhook URL only allows posting to one channel, so it's the safer secret to store.
+- **Reply to a notification:** AutoNotification's *Reply* action can type into Discord's inline-reply field, so a task can answer the bot's DM as you (sent as a normal DM, which the desktop bot already receives).
 
 ## Limits & gotchas
 - **Not E2EE**, and Discord scans message content for moderation. Don't send secrets.

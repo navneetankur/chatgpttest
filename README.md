@@ -7,6 +7,7 @@ Send notification from desktop to android
 ## Secondary requirement
 Send back message from android
 Connect any two devices
+Tasker integration: Tasker on the phone can react to incoming messages (run a task) and send messages back to the desktop.
 
 ## Tertiary requirement
 Encryption: message contents should be end-to-end encrypted, so the relay server can't read them.
