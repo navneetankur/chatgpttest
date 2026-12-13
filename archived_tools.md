@@ -56,7 +56,6 @@ Also ruled out during discussion: **UnifiedPush** (the distributor app keeps its
 
 ### Home Assistant Companion
 * **Why archived:** Delivery itself passes (FCM, free relay), but it needs your own always-on HA server, and buttons/replies only work away from home through a Nabu Casa subscription or your own public endpoint/VPN. Fails the no-subscription, no-own-endpoint rule.
-* **Discussed:** full write-up (verdict, scripts, Tasker) kept in [tools/homeassistant.md](tools/homeassistant.md).
 
 ---
 
